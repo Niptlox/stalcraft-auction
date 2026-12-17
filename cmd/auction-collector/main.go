@@ -1,0 +1,33 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"github.com/Niptlox/stalcraft-auction/internal/stalcraft"
+	"github.com/joho/godotenv"
+	"log"
+	"net/http"
+	"os"
+	"time"
+)
+
+func main() {
+	_ = godotenv.Load()
+	seed := flag.String("seed", "1k4q", "item seed")
+	flag.Parse()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	client := &http.Client{Timeout: 30 * time.Second}
+	id, secret := os.Getenv("CLIENT_ID"), os.Getenv("CLIENT_SECRET")
+	if id == "" || secret == "" {
+		log.Fatal("CLIENT_ID and CLIENT_SECRET are required")
+	}
+	tokens := stalcraft.NewTokenManager(id, secret, "https://exbo.net/oauth/token", client)
+	source := stalcraft.NewClient("https://eapi.stalcraft.net", "RU", client, tokens)
+	sales, err := source.Page(ctx, *seed, 0)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("downloaded", *seed, len(sales))
+}
