@@ -14,17 +14,23 @@ import (
 
 const PageSize = 200
 
+type RateLimiter interface {
+	Wait(context.Context) error
+	Block(context.Context, time.Duration) error
+}
+
 type Client struct {
 	baseURL    string
 	region     string
 	httpClient *http.Client
 	tokens     *TokenManager
+	limiter    RateLimiter
 }
 
-func NewClient(baseURL, region string, httpClient *http.Client, tokens *TokenManager) *Client {
+func NewClient(baseURL, region string, httpClient *http.Client, tokens *TokenManager, limiter RateLimiter) *Client {
 	return &Client{
 		baseURL: baseURL, region: region, httpClient: httpClient,
-		tokens: tokens,
+		tokens: tokens, limiter: limiter,
 	}
 }
 
@@ -54,6 +60,9 @@ func (c *Client) Page(ctx context.Context, seed string, offset int) ([]models.Hi
 			return nil, err
 		}
 		req.Header.Set("Authorization", "Bearer "+token)
+		if err := c.limiter.Wait(ctx); err != nil {
+			return nil, fmt.Errorf("rate limiter: %w", err)
+		}
 		resp, err := c.httpClient.Do(req)
 		if err != nil {
 			if err := pause(ctx, time.Duration(min(attempt+1, 5))*time.Second); err != nil {
@@ -93,7 +102,7 @@ func (c *Client) Page(ctx context.Context, seed string, offset int) ([]models.Hi
 		case resp.StatusCode == http.StatusTooManyRequests:
 			retryAfter := resp.Header.Get("Retry-After")
 			resp.Body.Close()
-			if err := pause(ctx, retryDelay(retryAfter)); err != nil {
+			if err := c.limiter.Block(ctx, retryDelay(retryAfter)); err != nil {
 				return nil, err
 			}
 		case resp.StatusCode >= 500:

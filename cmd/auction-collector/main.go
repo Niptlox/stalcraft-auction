@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"github.com/Niptlox/stalcraft-auction/config"
 	"github.com/Niptlox/stalcraft-auction/internal/stalcraft"
+	"github.com/Niptlox/stalcraft-auction/internal/storage/redisstorage"
 	"github.com/joho/godotenv"
+	"github.com/redis/go-redis/v9"
 	"log"
 	"net/http"
 	"os"
@@ -29,7 +31,13 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	source := stalcraft.NewClient("https://eapi.stalcraft.net", cfg.Stalcraft.Region, client, tokens)
+	cache := redis.NewClient(&redis.Options{Addr: cfg.Redis.Addr})
+	defer cache.Close()
+	limiter, err := redisstorage.New(cache, cfg.Redis.RateKey, cfg.Stalcraft.RequestsPerMinute)
+	if err != nil {
+		log.Fatal(err)
+	}
+	source := stalcraft.NewClient("https://eapi.stalcraft.net", cfg.Stalcraft.Region, client, tokens, limiter)
 	sales, err := source.Page(ctx, *seed, 0)
 	if err != nil {
 		log.Fatal(err)
