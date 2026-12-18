@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/Niptlox/stalcraft-auction/config"
 	"github.com/Niptlox/stalcraft-auction/internal/stalcraft"
 	"github.com/joho/godotenv"
 	"log"
@@ -24,7 +25,11 @@ func main() {
 		log.Fatal("CLIENT_ID and CLIENT_SECRET are required")
 	}
 	tokens := stalcraft.NewTokenManager(id, secret, "https://exbo.net/oauth/token", client)
-	source := stalcraft.NewClient("https://eapi.stalcraft.net", "RU", client, tokens)
+	cfg, err := config.LoadConfig(config.Path())
+	if err != nil {
+		log.Fatal(err)
+	}
+	source := stalcraft.NewClient("https://eapi.stalcraft.net", cfg.Stalcraft.Region, client, tokens)
 	sales, err := source.Page(ctx, *seed, 0)
 	if err != nil {
 		log.Fatal(err)

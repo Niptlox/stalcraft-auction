@@ -1,0 +1,18 @@
+database:
+  dsn: "postgres://admin:admin@localhost:15432/auc_history_ready?sslmode=disable"
+
+redis:
+  db: 14
+  addr: "localhost:16379"
+  rate_key: "stalcraft:rate:{app}:history"
+
+api:
+  grpc_addr: "127.0.0.1:55051"
+  grpc_target: "127.0.0.1:55051"
+  http_addr: "127.0.0.1:18081"
+  swagger_path: "internal/pb/swagger/auction_api/auction.swagger.json"
+  items_path: "items.json"
+
+stalcraft:
+  region: "RU"
+  requests_per_minute: 25
