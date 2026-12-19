@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"github.com/Niptlox/stalcraft-auction/config"
+	"github.com/Niptlox/stalcraft-auction/internal/models"
+	"github.com/Niptlox/stalcraft-auction/internal/services/collector"
 	"github.com/Niptlox/stalcraft-auction/internal/stalcraft"
 	"github.com/Niptlox/stalcraft-auction/internal/storage/redisstorage"
 	"github.com/joho/godotenv"
@@ -18,6 +20,7 @@ import (
 func main() {
 	_ = godotenv.Load()
 	seed := flag.String("seed", "1k4q", "item seed")
+	limit := flag.Int("limit", 5, "sales to collect")
 	flag.Parse()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -38,7 +41,10 @@ func main() {
 		log.Fatal(err)
 	}
 	source := stalcraft.NewClient("https://eapi.stalcraft.net", cfg.Stalcraft.Region, client, tokens, limiter)
-	sales, err := source.Page(ctx, *seed, 0)
+	if *limit < 1 || *limit > models.MaxRows {
+		log.Fatal("invalid limit")
+	}
+	sales, err := collector.New(source).Download(ctx, models.HistoryRequest{ID: *seed, Limit: int32(*limit)})
 	if err != nil {
 		log.Fatal(err)
 	}
