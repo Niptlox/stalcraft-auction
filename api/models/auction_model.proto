@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package auction.models.v1;
+option go_package = "github.com/Niptlox/stalcraft-auction/internal/pb/models";
+
+import "google/protobuf/timestamp.proto";
+
+message Item {
+  int64 id = 1;
+  string seed = 2;
+  string name = 3;
+}
+
+message HistoryRecord {
+  google.protobuf.Timestamp time = 1;
+  int64 price = 2;
+  int32 amount = 3;
+}

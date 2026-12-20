@@ -1,0 +1,59 @@
+syntax = "proto3";
+package auction.service.v1;
+option go_package = "github.com/Niptlox/stalcraft-auction/internal/pb/auction_api";
+
+import "models/auction_model.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service AuctionService {
+  rpc GetCollectionStatus(GetCollectionStatusRequest) returns (GetCollectionStatusResponse) {
+    option (google.api.http) = {get: "/api/v1/history/collect/{request_id}"};
+  }
+  rpc GetItems(GetItemsRequest) returns (GetItemsResponse) {
+    option (google.api.http) = {get: "/api/v1/items"};
+  }
+  rpc GetItemHistory(GetItemHistoryRequest) returns (GetItemHistoryResponse) {
+    option (google.api.http) = {get: "/api/v1/items/{item_id}/history"};
+  }
+  rpc CollectHistoryBatch(CollectHistoryBatchRequest) returns (CollectHistoryBatchResponse) {
+    option (google.api.http) = {post: "/api/v1/history/collect" body: "*"};
+  }
+}
+message GetItemsRequest {}
+message GetItemsResponse {
+  repeated auction.models.v1.Item items = 1;
+}
+message GetItemHistoryRequest {
+  int64 item_id = 1;
+  int32 limit = 2;
+  google.protobuf.Timestamp timestamp_left = 3;
+  google.protobuf.Timestamp timestamp_right = 4;
+  int32 offset = 5;
+}
+message GetItemHistoryResponse {
+  repeated auction.models.v1.HistoryRecord records = 1;
+}
+message HistoryRequest {
+  string id = 1;
+  int32 limit = 2;
+  google.protobuf.Timestamp timestamp_left = 3;
+}
+message CollectHistoryBatchRequest {
+  repeated HistoryRequest items = 1;
+}
+message CollectHistoryBatchResponse {
+  string request_id = 1;
+}
+
+message GetCollectionStatusRequest { string request_id = 1; }
+message CollectionItem {
+  string id = 1;
+  string status = 2;
+  int32 received = 3;
+  string error = 4;
+}
+message GetCollectionStatusResponse {
+  string request_id = 1;
+  repeated CollectionItem items = 2;
+}
