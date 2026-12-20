@@ -4,11 +4,35 @@ CREATE TABLE IF NOT EXISTS public.items (
     name TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS public.auction_history (
- id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- item_id BIGINT NOT NULL REFERENCES public.items(id),
- sold_at TIMESTAMPTZ NOT NULL,
- price BIGINT NOT NULL CHECK (price >= 0),
- amount INTEGER NOT NULL CHECK (amount > 0),
- UNIQUE(item_id,sold_at)
-);
+DO $$
+DECLARE
+    n integer;
+    schema_name text;
+BEGIN
+    FOR n IN 0..3 LOOP
+        schema_name := format('shard_%s', n);
+        EXECUTE format('CREATE SCHEMA IF NOT EXISTS %I', schema_name);
+        EXECUTE format('CREATE TABLE IF NOT EXISTS %I.auction_history (
+            id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            item_id BIGINT NOT NULL REFERENCES public.items(id),
+            sold_at TIMESTAMPTZ NOT NULL,
+            price BIGINT NOT NULL CHECK (price >= 0),
+            amount INTEGER NOT NULL CHECK (amount > 0),
+            UNIQUE (item_id, sold_at),
+            CHECK (item_id > 0 AND mod(item_id, 4) = %s)
+        )', schema_name, n);
+    END LOOP;
+END;
+$$;
+
+DO $$
+BEGIN
+ IF to_regclass('public.auction_history') IS NOT NULL THEN
+  FOR n IN 0..3 LOOP
+   EXECUTE format('INSERT INTO shard_%s.auction_history (item_id,sold_at,price,amount)
+    SELECT item_id,sold_at,price,amount FROM public.auction_history
+    WHERE mod(item_id,4)=%s ON CONFLICT DO NOTHING',n,n);
+  END LOOP;
+ END IF;
+END;
+$$;

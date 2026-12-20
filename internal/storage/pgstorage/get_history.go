@@ -8,7 +8,7 @@ import (
 )
 
 func (s *PGStorage) GetHistory(ctx context.Context, f models.HistoryFilter) ([]models.HistoryRecord, error) {
-	query := sqlBuilder.Select("sold_at", "price", "amount").From("public.auction_history").
+	query := sqlBuilder.Select("sold_at", "price", "amount").From(historyTable(f.ItemID)).
 		Where(sq.Eq{"item_id": f.ItemID}).OrderBy("sold_at DESC").
 		Limit(uint64(f.Limit)).Offset(uint64(f.Offset))
 	if f.Left != nil {

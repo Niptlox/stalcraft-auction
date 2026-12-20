@@ -47,7 +47,7 @@ func historyInsert(id int64, records []models.HistoryRecord) sq.InsertBuilder {
 	sales := sq.Select().Column("?", id).Columns("sold_at", "price", "amount").
 		Suffix(`FROM unnest(?::timestamptz[], ?::bigint[], ?::integer[])
  WITH ORDINALITY AS sales(sold_at,price,amount,seq) ORDER BY seq`, times, prices, amounts)
-	return sqlBuilder.Insert("public.auction_history").
+	return sqlBuilder.Insert(historyTable(id)).
 		Columns("item_id", "sold_at", "price", "amount").Select(sales).
 		Suffix("ON CONFLICT (item_id,sold_at) DO NOTHING")
 }
