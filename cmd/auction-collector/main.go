@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/Niptlox/stalcraft-auction/config"
+	"github.com/Niptlox/stalcraft-auction/internal/bootstrap"
 	"github.com/Niptlox/stalcraft-auction/internal/models"
 	"github.com/Niptlox/stalcraft-auction/internal/services/collector"
 	"github.com/Niptlox/stalcraft-auction/internal/stalcraft"
@@ -49,4 +50,21 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Println("downloaded", *seed, len(sales))
+	db, err := bootstrap.InitPGStorage(ctx, cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.SaveHistory(ctx, *seed, sales); err != nil {
+		log.Fatal(err)
+	}
+	item, err := db.GetItemBySeed(ctx, *seed)
+	if err != nil {
+		log.Fatal(err)
+	}
+	rows, err := db.GetHistory(ctx, models.HistoryFilter{ItemID: item.ID, Limit: int32(*limit)})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("stored", item.ID, len(rows))
 }

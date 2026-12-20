@@ -3,3 +3,12 @@ CREATE TABLE IF NOT EXISTS public.items (
     seed TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS public.auction_history (
+ id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ item_id BIGINT NOT NULL REFERENCES public.items(id),
+ sold_at TIMESTAMPTZ NOT NULL,
+ price BIGINT NOT NULL CHECK (price >= 0),
+ amount INTEGER NOT NULL CHECK (amount > 0),
+ UNIQUE(item_id,sold_at)
+);
