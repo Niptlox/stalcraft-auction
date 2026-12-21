@@ -2,29 +2,32 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"errors"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
 	"github.com/Niptlox/stalcraft-auction/config"
 	"github.com/Niptlox/stalcraft-auction/internal/bootstrap"
-	"log"
 )
 
+func run(ctx context.Context, path string, start func(context.Context, *config.Config) error) error {
+	cfg, err := config.LoadConfig(path)
+	if err != nil {
+		return err
+	}
+	err = start(ctx, cfg)
+	if errors.Is(err, context.Canceled) {
+		return nil
+	}
+	return err
+}
+
 func main() {
-	ctx := context.Background()
-	cfg, err := config.LoadConfig(config.Path())
-	if err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, config.Path(), bootstrap.RunAPI); err != nil {
 		log.Fatal(err)
-	}
-	db, err := bootstrap.InitPGStorage(ctx, cfg)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer db.Close()
-	items, err := db.GetItems(ctx)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("catalog", len(items))
-	for _, item := range items {
-		fmt.Println(item.ID, item.Seed, item.Name)
 	}
 }
