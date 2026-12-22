@@ -16,15 +16,21 @@ type Storage interface {
 	GetItemBySeed(context.Context, string) (models.Item, error)
 }
 
+type CatalogCache interface {
+	Get(context.Context) ([]models.Item, bool)
+	Set(context.Context, []models.Item)
+}
+
 type Publisher interface {
 	Publish(context.Context, string, []models.HistoryRequest) error
 }
 
 type Service struct {
 	storage   Storage
+	cache     CatalogCache
 	publisher Publisher
 }
 
-func New(storage Storage, publisher Publisher) *Service {
-	return &Service{storage: storage, publisher: publisher}
+func New(storage Storage, cache CatalogCache, publisher Publisher) *Service {
+	return &Service{storage: storage, cache: cache, publisher: publisher}
 }
