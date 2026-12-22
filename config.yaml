@@ -1,6 +1,13 @@
 database:
   dsn: "postgres://admin:admin@localhost:15432/auc_history_ready?sslmode=disable"
 
+kafka:
+  brokers: ["localhost:19092"]
+  history_topic: "auction.ready.v1.history.requests"
+  result_topic: "auction.ready.v1.history.results"
+  result_group_id: "auction-ready-v1-api-results"
+  group_id: "auction-ready-v1-collector"
+
 redis:
   db: 14
   addr: "localhost:16379"

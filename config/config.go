@@ -51,6 +51,15 @@ func LoadConfig(filename string) (*Config, error) {
 	if addr := os.Getenv("REDIS_ADDR"); addr != "" {
 		cfg.Redis.Addr = addr
 	}
+	if broker := os.Getenv("KAFKA_BROKER"); broker != "" && len(cfg.Kafka.Brokers) > 0 {
+		cfg.Kafka.Brokers = []string{broker}
+	}
+	if len(cfg.Kafka.Brokers) == 0 ||
+		cfg.Kafka.HistoryTopic == "" ||
+		cfg.Kafka.GroupID == "" || cfg.Kafka.ResultTopic == "" || cfg.Kafka.ResultGroupID == "" ||
+		cfg.Kafka.ResultTopic == cfg.Kafka.HistoryTopic {
+		return nil, fmt.Errorf("valid distinct Kafka topics and group IDs required")
+	}
 	return &cfg, nil
 }
 

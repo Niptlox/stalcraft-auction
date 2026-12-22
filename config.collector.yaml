@@ -1,0 +1,14 @@
+kafka:
+  brokers: ["localhost:19092"]
+  history_topic: "auction.ready.v1.history.requests"
+  result_topic: "auction.ready.v1.history.results"
+  result_group_id: "auction-ready-v1-api-results"
+  group_id: "auction-ready-v1-collector"
+
+redis:
+  addr: "localhost:16379"
+  rate_key: "stalcraft:rate:{app}:history"
+
+stalcraft:
+  region: "RU"
+  requests_per_minute: 25
