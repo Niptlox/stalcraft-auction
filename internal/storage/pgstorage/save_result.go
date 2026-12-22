@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func (s *PGStorage) SaveHistory(ctx context.Context, seed string, records []models.HistoryRecord) error {
+func (s *PGStorage) SaveResult(ctx context.Context, requestID, seed string, records []models.HistoryRecord) error {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return err
@@ -32,6 +32,12 @@ func (s *PGStorage) SaveHistory(ctx context.Context, seed string, records []mode
 		if err := execute(ctx, tx, historyInsert(id, records)); err != nil {
 			return err
 		}
+	}
+	status := sqlBuilder.Update(tasksTable).
+		Set("status", "completed").Set("received", len(records)).Set("error", "").
+		Where(sq.Eq{"request_id": requestID, "seed": seed})
+	if err := execute(ctx, tx, status); err != nil {
+		return err
 	}
 	return tx.Commit(ctx)
 }

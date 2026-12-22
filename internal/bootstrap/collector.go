@@ -44,9 +44,6 @@ func RunCollector(ctx context.Context, cfg *config.Config) error {
 	source := stalcraft.NewClient("https://eapi.stalcraft.net",
 		cfg.Stalcraft.Region, httpClient, tokens, limiter)
 
-	if err := PrepareTopics(ctx, cfg); err != nil {
-		return err
-	}
 	resultWriter := producer.NewWriter(cfg.Kafka.Brokers, cfg.Kafka.ResultTopic)
 	defer resultWriter.Close()
 	service := collector.New(source, producer.NewResultSender(resultWriter))

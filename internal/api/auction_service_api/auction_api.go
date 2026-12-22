@@ -8,8 +8,10 @@ import (
 )
 
 type AuctionService interface {
+	GetStatus(context.Context, string) ([]models.CollectionItem, error)
 	GetItems(context.Context) ([]models.Item, error)
 	GetHistory(context.Context, models.HistoryFilter) ([]models.HistoryRecord, error)
+	CollectBatch(context.Context, []models.HistoryRequest) (string, error)
 }
 
 type API struct {

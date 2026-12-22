@@ -10,7 +10,7 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-func PrepareTopics(ctx context.Context, cfg *config.Config) error {
+func prepareTopics(ctx context.Context, cfg *config.Config) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	broker := cfg.Kafka.Brokers[0]

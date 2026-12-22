@@ -25,14 +25,12 @@ BEGIN
 END;
 $$;
 
-DO $$
-BEGIN
- IF to_regclass('public.auction_history') IS NOT NULL THEN
-  FOR n IN 0..3 LOOP
-   EXECUTE format('INSERT INTO shard_%s.auction_history (item_id,sold_at,price,amount)
-    SELECT item_id,sold_at,price,amount FROM public.auction_history
-    WHERE mod(item_id,4)=%s ON CONFLICT DO NOTHING',n,n);
-  END LOOP;
- END IF;
-END;
-$$;
+CREATE TABLE IF NOT EXISTS public.collection_tasks (
+    request_id TEXT NOT NULL,
+    seed TEXT NOT NULL REFERENCES public.items(seed),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','completed','failed')),
+    received INTEGER NOT NULL DEFAULT 0,
+    error TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (request_id, seed)
+);
