@@ -1,0 +1,21 @@
+packages:
+  github.com/Niptlox/stalcraft-auction/internal/services/auction:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: mocks.go
+      pkgname: mocks
+      structname: "{{.InterfaceName}}"
+    interfaces:
+      Storage:
+      Publisher:
+      CatalogCache:
+      ResultStorage:
+  github.com/Niptlox/stalcraft-auction/internal/services/collector:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: mocks.go
+      pkgname: mocks
+      structname: "{{.InterfaceName}}"
+    interfaces:
+      Source:
+      ResultSender:
